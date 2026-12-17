@@ -1,0 +1,694 @@
+{
+  "corpus_id": "kg.stale_context.monthly_income.v1",
+  "selection_criteria": "loan.approve decisions reading feat:applicant.monthly_income; outcome confirmed by reviewer or 60 days without dispute; fabric record_version == source version at decision time",
+  "cases": [
+    {
+      "case_id": "kg-000",
+      "decision_id": "DEC-20261102-0001000",
+      "case_ref": "case_55bc80d7c1006a8d",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-02T05:30:00Z",
+        "node": {
+          "as_of": "2026-11-02T03:30:00Z",
+          "source_record_version": "r1"
+        },
+        "source": {
+          "watermark_version": "r1",
+          "watermark_at": "2026-11-02T05:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-001",
+      "decision_id": "DEC-20261102-0001001",
+      "case_ref": "case_49ad366b9c7472b0",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-02T22:30:00Z",
+        "node": {
+          "as_of": "2026-11-01T16:30:00Z",
+          "source_record_version": "r2"
+        },
+        "source": {
+          "watermark_version": "r2",
+          "watermark_at": "2026-11-02T21:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-002",
+      "decision_id": "DEC-20261103-0001002",
+      "case_ref": "case_3aa84c1e92ee3f80",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-03T15:30:00Z",
+        "node": {
+          "as_of": "2026-10-30T15:30:00Z",
+          "source_record_version": "r3"
+        },
+        "source": {
+          "watermark_version": "r3",
+          "watermark_at": "2026-11-03T13:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-003",
+      "decision_id": "DEC-20261104-0001003",
+      "case_ref": "case_4d8ae0696b4ae0b5",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-04T08:30:00Z",
+        "node": {
+          "as_of": "2026-10-27T00:30:00Z",
+          "source_record_version": "r4"
+        },
+        "source": {
+          "watermark_version": "r4",
+          "watermark_at": "2026-11-04T05:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-004",
+      "decision_id": "DEC-20261105-0001004",
+      "case_ref": "case_e0f749ebcdd559df",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-05T01:30:00Z",
+        "node": {
+          "as_of": "2026-10-21T11:30:00Z",
+          "source_record_version": "r5"
+        },
+        "source": {
+          "watermark_version": "r5",
+          "watermark_at": "2026-11-04T21:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-005",
+      "decision_id": "DEC-20261105-0001005",
+      "case_ref": "case_ae234ecb50a0634d",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-05T18:30:00Z",
+        "node": {
+          "as_of": "2026-10-16T18:30:00Z",
+          "source_record_version": "r6"
+        },
+        "source": {
+          "watermark_version": "r6",
+          "watermark_at": "2026-11-05T13:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-006",
+      "decision_id": "DEC-20261106-0001006",
+      "case_ref": "case_3eb0958cb1e7522b",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-06T11:30:00Z",
+        "node": {
+          "as_of": "2026-10-12T11:30:00Z",
+          "source_record_version": "r1"
+        },
+        "source": {
+          "watermark_version": "r1",
+          "watermark_at": "2026-11-06T05:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-007",
+      "decision_id": "DEC-20261107-0001007",
+      "case_ref": "case_4c22dff1b1415ec6",
+      "tags": [
+        "boundary"
+      ],
+      "activation": {
+        "now": "2026-11-07T04:30:00Z",
+        "node": {
+          "as_of": "2026-10-08T05:30:00Z",
+          "source_record_version": "r2"
+        },
+        "source": {
+          "watermark_version": "r2",
+          "watermark_at": "2026-11-07T01:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-008",
+      "decision_id": "DEC-20261107-0001008",
+      "case_ref": "case_ee8091f057bc8444",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-07T21:30:00Z",
+        "node": {
+          "as_of": "2026-11-07T19:30:00Z",
+          "source_record_version": "r3"
+        },
+        "source": {
+          "watermark_version": "r3",
+          "watermark_at": "2026-11-07T13:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-009",
+      "decision_id": "DEC-20261108-0001009",
+      "case_ref": "case_4a88dad45f71ae92",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-08T14:30:00Z",
+        "node": {
+          "as_of": "2026-11-07T08:30:00Z",
+          "source_record_version": "r4"
+        },
+        "source": {
+          "watermark_version": "r4",
+          "watermark_at": "2026-11-08T05:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-010",
+      "decision_id": "DEC-20261109-0001010",
+      "case_ref": "case_681838f9bcd202c2",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-09T07:30:00Z",
+        "node": {
+          "as_of": "2026-11-05T07:30:00Z",
+          "source_record_version": "r5"
+        },
+        "source": {
+          "watermark_version": "r5",
+          "watermark_at": "2026-11-08T21:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-011",
+      "decision_id": "DEC-20261110-0001011",
+      "case_ref": "case_11e6500f7116934b",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-10T00:30:00Z",
+        "node": {
+          "as_of": "2026-11-01T16:30:00Z",
+          "source_record_version": "r6"
+        },
+        "source": {
+          "watermark_version": "r6",
+          "watermark_at": "2026-11-09T13:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-012",
+      "decision_id": "DEC-20261110-0001012",
+      "case_ref": "case_25b0d317739b654d",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-10T17:30:00Z",
+        "node": {
+          "as_of": "2026-10-27T03:30:00Z",
+          "source_record_version": "r1"
+        },
+        "source": {
+          "watermark_version": "r1",
+          "watermark_at": "2026-11-10T05:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-013",
+      "decision_id": "DEC-20261111-0001013",
+      "case_ref": "case_61294b52687cb310",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-11T10:30:00Z",
+        "node": {
+          "as_of": "2026-10-22T10:30:00Z",
+          "source_record_version": "r2"
+        },
+        "source": {
+          "watermark_version": "r2",
+          "watermark_at": "2026-11-10T21:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-014",
+      "decision_id": "DEC-20261112-0001014",
+      "case_ref": "case_2e3cb45333f674f4",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-12T03:30:00Z",
+        "node": {
+          "as_of": "2026-10-18T03:30:00Z",
+          "source_record_version": "r3"
+        },
+        "source": {
+          "watermark_version": "r3",
+          "watermark_at": "2026-11-11T13:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-015",
+      "decision_id": "DEC-20261112-0001015",
+      "case_ref": "case_8dc75e53b15f969c",
+      "tags": [
+        "boundary"
+      ],
+      "activation": {
+        "now": "2026-11-12T20:30:00Z",
+        "node": {
+          "as_of": "2026-10-13T22:30:00Z",
+          "source_record_version": "r4"
+        },
+        "source": {
+          "watermark_version": "r4",
+          "watermark_at": "2026-11-11T21:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-016",
+      "decision_id": "DEC-20261113-0001016",
+      "case_ref": "case_b3f03741537e2625",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-13T13:30:00Z",
+        "node": {
+          "as_of": "2026-11-13T11:30:00Z",
+          "source_record_version": "r5"
+        },
+        "source": {
+          "watermark_version": "r5",
+          "watermark_at": "2026-11-12T21:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-017",
+      "decision_id": "DEC-20261114-0001017",
+      "case_ref": "case_c8c16d02da599deb",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-14T06:30:00Z",
+        "node": {
+          "as_of": "2026-11-13T00:30:00Z",
+          "source_record_version": "r6"
+        },
+        "source": {
+          "watermark_version": "r6",
+          "watermark_at": "2026-11-13T13:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-018",
+      "decision_id": "DEC-20261114-0001018",
+      "case_ref": "case_18c8ffdfc7da5380",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-14T23:30:00Z",
+        "node": {
+          "as_of": "2026-11-10T23:30:00Z",
+          "source_record_version": "r1"
+        },
+        "source": {
+          "watermark_version": "r1",
+          "watermark_at": "2026-11-14T05:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-019",
+      "decision_id": "DEC-20261115-0001019",
+      "case_ref": "case_d4f5e923d1865eb1",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-15T16:30:00Z",
+        "node": {
+          "as_of": "2026-11-07T08:30:00Z",
+          "source_record_version": "r2"
+        },
+        "source": {
+          "watermark_version": "r2",
+          "watermark_at": "2026-11-14T21:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-020",
+      "decision_id": "DEC-20261116-0001020",
+      "case_ref": "case_34424e5cd2b90556",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-16T09:30:00Z",
+        "node": {
+          "as_of": "2026-11-01T19:30:00Z",
+          "source_record_version": "r3"
+        },
+        "source": {
+          "watermark_version": "r3",
+          "watermark_at": "2026-11-16T09:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-021",
+      "decision_id": "DEC-20261117-0001021",
+      "case_ref": "case_4b04d43db451df5e",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-17T02:30:00Z",
+        "node": {
+          "as_of": "2026-10-28T02:30:00Z",
+          "source_record_version": "r4"
+        },
+        "source": {
+          "watermark_version": "r4",
+          "watermark_at": "2026-11-17T01:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-022",
+      "decision_id": "DEC-20261117-0001022",
+      "case_ref": "case_18a0c9982bea1c65",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-17T19:30:00Z",
+        "node": {
+          "as_of": "2026-10-23T19:30:00Z",
+          "source_record_version": "r5"
+        },
+        "source": {
+          "watermark_version": "r5",
+          "watermark_at": "2026-11-17T17:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-023",
+      "decision_id": "DEC-20261118-0001023",
+      "case_ref": "case_b6f666529ba88d11",
+      "tags": [
+        "boundary"
+      ],
+      "activation": {
+        "now": "2026-11-18T12:30:00Z",
+        "node": {
+          "as_of": "2026-11-18T11:30:00Z",
+          "source_record_version": "r6"
+        },
+        "source": {
+          "watermark_version": "r6",
+          "watermark_at": "2026-11-17T13:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-024",
+      "decision_id": "DEC-20261119-0001024",
+      "case_ref": "case_f6b85b8e37ba2074",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-19T05:30:00Z",
+        "node": {
+          "as_of": "2026-11-19T03:30:00Z",
+          "source_record_version": "r1"
+        },
+        "source": {
+          "watermark_version": "r1",
+          "watermark_at": "2026-11-19T01:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-025",
+      "decision_id": "DEC-20261119-0001025",
+      "case_ref": "case_94e1cb04402e952d",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-19T22:30:00Z",
+        "node": {
+          "as_of": "2026-11-18T16:30:00Z",
+          "source_record_version": "r2"
+        },
+        "source": {
+          "watermark_version": "r2",
+          "watermark_at": "2026-11-19T17:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-026",
+      "decision_id": "DEC-20261120-0001026",
+      "case_ref": "case_99b6bddbcb98f6f9",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-20T15:30:00Z",
+        "node": {
+          "as_of": "2026-11-16T15:30:00Z",
+          "source_record_version": "r3"
+        },
+        "source": {
+          "watermark_version": "r3",
+          "watermark_at": "2026-11-20T09:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-027",
+      "decision_id": "DEC-20261121-0001027",
+      "case_ref": "case_94e6cfbafc5b4aa6",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-21T08:30:00Z",
+        "node": {
+          "as_of": "2026-11-13T00:30:00Z",
+          "source_record_version": "r4"
+        },
+        "source": {
+          "watermark_version": "r4",
+          "watermark_at": "2026-11-21T01:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-028",
+      "decision_id": "DEC-20261122-0001028",
+      "case_ref": "case_7abeb2ebd90fa942",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-22T01:30:00Z",
+        "node": {
+          "as_of": "2026-11-07T11:30:00Z",
+          "source_record_version": "r5"
+        },
+        "source": {
+          "watermark_version": "r5",
+          "watermark_at": "2026-11-21T17:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-029",
+      "decision_id": "DEC-20261122-0001029",
+      "case_ref": "case_8bf550bd691be3d8",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-22T18:30:00Z",
+        "node": {
+          "as_of": "2026-11-02T18:30:00Z",
+          "source_record_version": "r6"
+        },
+        "source": {
+          "watermark_version": "r6",
+          "watermark_at": "2026-11-22T09:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-030",
+      "decision_id": "DEC-20261123-0001030",
+      "case_ref": "case_c4d68a1f4c1ce70a",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-23T11:30:00Z",
+        "node": {
+          "as_of": "2026-10-29T11:30:00Z",
+          "source_record_version": "r1"
+        },
+        "source": {
+          "watermark_version": "r1",
+          "watermark_at": "2026-11-23T01:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-031",
+      "decision_id": "DEC-20261124-0001031",
+      "case_ref": "case_afe2ab63eb9288e0",
+      "tags": [
+        "boundary"
+      ],
+      "activation": {
+        "now": "2026-11-24T04:30:00Z",
+        "node": {
+          "as_of": "2026-10-26T00:30:00Z",
+          "source_record_version": "r2"
+        },
+        "source": {
+          "watermark_version": "r2",
+          "watermark_at": "2026-11-24T04:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-032",
+      "decision_id": "DEC-20261124-0001032",
+      "case_ref": "case_a817c7fc7427e992",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-24T21:30:00Z",
+        "node": {
+          "as_of": "2026-11-24T19:30:00Z",
+          "source_record_version": "r3"
+        },
+        "source": {
+          "watermark_version": "r3",
+          "watermark_at": "2026-11-24T09:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-033",
+      "decision_id": "DEC-20261125-0001033",
+      "case_ref": "case_448d2d73ba78ceed",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-25T14:30:00Z",
+        "node": {
+          "as_of": "2026-11-24T08:30:00Z",
+          "source_record_version": "r4"
+        },
+        "source": {
+          "watermark_version": "r4",
+          "watermark_at": "2026-11-25T01:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-034",
+      "decision_id": "DEC-20261126-0001034",
+      "case_ref": "case_58be04ce808c6797",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-26T07:30:00Z",
+        "node": {
+          "as_of": "2026-11-22T07:30:00Z",
+          "source_record_version": "r5"
+        },
+        "source": {
+          "watermark_version": "r5",
+          "watermark_at": "2026-11-25T17:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-035",
+      "decision_id": "DEC-20261127-0001035",
+      "case_ref": "case_c0b3a10c27799140",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-27T00:30:00Z",
+        "node": {
+          "as_of": "2026-11-18T16:30:00Z",
+          "source_record_version": "r6"
+        },
+        "source": {
+          "watermark_version": "r6",
+          "watermark_at": "2026-11-26T09:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-036",
+      "decision_id": "DEC-20261127-0001036",
+      "case_ref": "case_3709acf3ab6529dc",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-27T17:30:00Z",
+        "node": {
+          "as_of": "2026-11-13T03:30:00Z",
+          "source_record_version": "r1"
+        },
+        "source": {
+          "watermark_version": "r1",
+          "watermark_at": "2026-11-27T01:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-037",
+      "decision_id": "DEC-20261128-0001037",
+      "case_ref": "case_4d630ca5968789ec",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-28T10:30:00Z",
+        "node": {
+          "as_of": "2026-11-08T10:30:00Z",
+          "source_record_version": "r2"
+        },
+        "source": {
+          "watermark_version": "r2",
+          "watermark_at": "2026-11-27T17:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-038",
+      "decision_id": "DEC-20261129-0001038",
+      "case_ref": "case_c679f9421cd78ac1",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-29T03:30:00Z",
+        "node": {
+          "as_of": "2026-11-04T03:30:00Z",
+          "source_record_version": "r3"
+        },
+        "source": {
+          "watermark_version": "r3",
+          "watermark_at": "2026-11-28T09:30:00Z"
+        }
+      }
+    },
+    {
+      "case_id": "kg-039",
+      "decision_id": "DEC-20261129-0001039",
+      "case_ref": "case_2222a3aab2258f77",
+      "tags": [],
+      "activation": {
+        "now": "2026-11-29T20:30:00Z",
+        "node": {
+          "as_of": "2026-11-02T18:30:00Z",
+          "source_record_version": "r4"
+        },
+        "source": {
+          "watermark_version": "r4",
+          "watermark_at": "2026-11-29T01:30:00Z"
+        }
+      }
+    }
+  ]
+}

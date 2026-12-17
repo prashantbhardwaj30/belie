@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "belie-spec"
+version = "0.1.0"
+description = "Belie (reference spec + implementation)"
+authors = [{ name = "Prashant Bhardwaj" }]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+  "jsonschema>=4.18",
+  "pyyaml>=6.0",
+  "cel-python>=0.5,<0.6",   # pure-Python CEL; pre-1.0, pin the minor and re-run tests on upgrade
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["belie*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

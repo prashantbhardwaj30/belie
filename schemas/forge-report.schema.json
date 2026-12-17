@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:belie:schema:forge-report:1.0.0",
+  "title": "Belie forge-gate report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "report_version",
+    "gate_version",
+    "guardrail_id",
+    "guardrail_hash",
+    "config",
+    "proofs",
+    "decision",
+    "rejection_reasons",
+    "report_hash"
+  ],
+  "properties": {
+    "report_version": {
+      "const": "1.0.0"
+    },
+    "gate_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "guardrail_id": {
+      "type": "string",
+      "pattern": "^gr:[a-z_]+/[a-z0-9_.:\\-]+@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "guardrail_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_corpus_cases",
+        "min_boundary_cases",
+        "false_positive_budget",
+        "cannot_evaluate_budget"
+      ],
+      "properties": {
+        "min_corpus_cases": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "min_boundary_cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "false_positive_budget": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cannot_evaluate_budget": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "proofs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "A_fires_on_defect",
+        "B_silent_on_known_good",
+        "C_declares_cannot_evaluate"
+      ],
+      "properties": {
+        "A_fires_on_defect": {
+          "type": "object",
+          "required": [
+            "status",
+            "failures"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "pass",
+                "fail"
+              ]
+            },
+            "failures": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "B_silent_on_known_good": {
+          "type": "object",
+          "required": [
+            "status",
+            "failures"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "pass",
+                "fail"
+              ]
+            },
+            "failures": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "C_declares_cannot_evaluate": {
+          "type": "object",
+          "required": [
+            "status",
+            "failures"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "pass",
+                "fail"
+              ]
+            },
+            "failures": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "decision": {
+      "enum": [
+        "PROMOTE",
+        "REJECT"
+      ]
+    },
+    "rejection_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "report_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "if": {
+    "properties": {
+      "decision": {
+        "const": "PROMOTE"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "rejection_reasons": {
+        "maxItems": 0
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "rejection_reasons": {
+        "minItems": 1
+      }
+    }
+  }
+}

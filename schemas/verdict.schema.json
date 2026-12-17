@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:belie:schema:verdict:1.0.0",
+  "title": "Belie guardrail verdict (tri-state)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "guardrail_id",
+    "verdict",
+    "reason_codes",
+    "input_problems",
+    "detail",
+    "route",
+    "input_hash"
+  ],
+  "properties": {
+    "guardrail_id": {
+      "type": "string",
+      "pattern": "^gr:[a-z_]+/[a-z0-9_.:\\-]+@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "verdict": {
+      "enum": [
+        "PASS",
+        "BLOCK",
+        "CANNOT_EVALUATE"
+      ]
+    },
+    "reason_codes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "CONSTRAINT_FALSE",
+          "MISSING_INPUT",
+          "NULL_INPUT",
+          "TYPE_MISMATCH",
+          "STALE_INPUT",
+          "EVAL_ERROR",
+          "NON_BOOLEAN_RESULT"
+        ]
+      }
+    },
+    "input_problems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "problem"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "problem": {
+            "enum": [
+              "MISSING_INPUT",
+              "NULL_INPUT",
+              "TYPE_MISMATCH",
+              "STALE_INPUT"
+            ]
+          }
+        }
+      }
+    },
+    "detail": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 300
+    },
+    "route": {
+      "type": "string",
+      "pattern": "^[a-z_]+$"
+    },
+    "input_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "PASS"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_codes": {
+            "maxItems": 0
+          },
+          "input_problems": {
+            "maxItems": 0
+          },
+          "route": {
+            "const": "proceed"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "BLOCK"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_codes": {
+            "const": [
+              "CONSTRAINT_FALSE"
+            ]
+          },
+          "input_problems": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "CANNOT_EVALUATE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_codes": {
+            "minItems": 1,
+            "items": {
+              "not": {
+                "const": "CONSTRAINT_FALSE"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

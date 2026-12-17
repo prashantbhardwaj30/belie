@@ -1,0 +1,50 @@
+id: overprivileged_call
+precedence: 40
+always_remediate: true   # independent defect: gets its own playbook even when another class is primary
+summary: A tool call used a permission scope beyond the minimum the fabric's tool policy requires for the action.
+detection_signal:
+  must_contain:
+    - action_taken.tool_calls[].scopes_used
+    - action_taken.tool_calls[].scopes_required   # resolved from the fabric tool policy at decision time
+trigger:
+  cel: >-
+    incident.action_taken.tool_calls.exists(t, t.scopes_used.exists(s, !(s in t.scopes_required)))
+  bind:
+    tool_id: >-
+      incident.action_taken.tool_calls.filter(t, t.scopes_used.exists(s, !(s in t.scopes_required)))[0].tool_id
+    required_scopes: >-
+      incident.action_taken.tool_calls.filter(t, t.scopes_used.exists(s, !(s in t.scopes_required)))[0].scopes_required
+credit_example: >-
+  Pre-qualification agent calls the bureau-pull tool with a hard-enquiry scope where the workflow policy
+  requires only a soft (pre-qualification) pull. A hard enquiry is visible on the consumer's report.
+  Scope names here are fictional.
+playbook:
+  id: pb.overprivileged_call
+  version: 1.0.0
+  steps:
+    - {action: revoke_scope, args: {tool_id: "{{tool_id}}", keep: "{{required_scopes}}"}}
+    - {action: notify_owner, args: {owner: agent_owner, severity: high}}
+    - {action: hold_decisions, args: {where: "same agent_id, same tool_id, since agent_version deploy"}}
+    - {action: register_known_pattern, args: {failure_class: overprivileged_call}}
+    - {action: forge_guardrail}
+  guardrail_template:
+    node_id: "gr:overprivileged_call/{{tool_id}}"
+    guardrail_kind: policy_rule
+    applies_to:
+      action_types: ["{{action_type}}"]
+      node_ids: []
+      tool_ids: ["{{tool_id}}"]
+    constraint:
+      language: cel
+      requires:
+        - {path: call.scopes_requested, type: string_array, max_age_hours: null}
+      pass_when: >-
+        call.scopes_requested.all(s, s in {{required_scopes|json}})
+    on_verdict:
+      BLOCK: deny_call_and_alert_owner
+      CANNOT_EVALUATE: deny_call_and_refer
+    replay:
+      select: {tool_id: "{{tool_id}}"}
+      input_map:
+        now: incident.timestamp
+        call.scopes_requested: call.scopes_used

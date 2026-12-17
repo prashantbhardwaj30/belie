@@ -1,0 +1,354 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:belie:schema:guardrail-node:1.0.0",
+  "title": "Belie guardrail node (Context Fabric)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "node_id",
+    "node_type",
+    "version",
+    "status",
+    "owner",
+    "created_at",
+    "guardrail_kind",
+    "applies_to",
+    "constraint",
+    "on_verdict",
+    "replay",
+    "lineage",
+    "superseded_by"
+  ],
+  "properties": {
+    "node_id": {
+      "type": "string",
+      "pattern": "^gr:[a-z_]+/[a-z0-9_.:\\-]+$"
+    },
+    "node_type": {
+      "const": "guardrail"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "status": {
+      "enum": [
+        "candidate",
+        "active",
+        "superseded",
+        "retired",
+        "rejected"
+      ]
+    },
+    "owner": {
+      "type": "string",
+      "pattern": "^team\\.[a-z0-9_.\\-]+$"
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "description": "UTC, second precision, Z suffix only"
+    },
+    "guardrail_kind": {
+      "enum": [
+        "policy_rule",
+        "schema_constraint",
+        "budget_cap"
+      ]
+    },
+    "applies_to": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action_types",
+        "node_ids",
+        "tool_ids"
+      ],
+      "properties": {
+        "action_types": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z_]+\\.[a-z_]+$"
+          }
+        },
+        "node_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]+:[a-z0-9_.\\-]+$"
+          }
+        },
+        "tool_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "properties": {
+            "node_ids": {
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "properties": {
+            "tool_ids": {
+              "minItems": 1
+            }
+          }
+        }
+      ]
+    },
+    "constraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "language",
+        "requires",
+        "pass_when"
+      ],
+      "properties": {
+        "language": {
+          "const": "cel"
+        },
+        "requires": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "type",
+              "max_age_hours"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^[a-z_][a-z0-9_]*(\\.[a-z_][a-z0-9_]*)+$"
+              },
+              "type": {
+                "enum": [
+                  "string",
+                  "integer",
+                  "number",
+                  "boolean",
+                  "timestamp",
+                  "string_array"
+                ]
+              },
+              "max_age_hours": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "exclusiveMinimum": 0
+              }
+            },
+            "if": {
+              "properties": {
+                "max_age_hours": {
+                  "type": "number"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "type": {
+                  "const": "timestamp"
+                }
+              }
+            }
+          }
+        },
+        "pass_when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "CEL expression; true=PASS, false=BLOCK. May only reference paths in requires, plus now."
+        }
+      }
+    },
+    "on_verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "BLOCK",
+        "CANNOT_EVALUATE"
+      ],
+      "properties": {
+        "BLOCK": {
+          "type": "string",
+          "pattern": "^[a-z_]+$"
+        },
+        "CANNOT_EVALUATE": {
+          "type": "string",
+          "pattern": "^[a-z_]+$"
+        }
+      }
+    },
+    "replay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "select",
+        "input_map"
+      ],
+      "description": "How to rebuild this guardrail's inputs from an incident record; used to re-run proof A on every origin incident when superseding.",
+      "properties": {
+        "select": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "read_node_id": {
+              "type": "string"
+            },
+            "tool_id": {
+              "type": "string"
+            },
+            "threshold_node_id": {
+              "type": "string"
+            }
+          }
+        },
+        "input_map": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "incident_id",
+        "decision_id",
+        "failure_class",
+        "playbook_id",
+        "playbook_version",
+        "forge_report_hash",
+        "origin_incident_ids",
+        "supersedes"
+      ],
+      "properties": {
+        "incident_id": {
+          "type": "string",
+          "pattern": "^INC-[0-9]{8}-[0-9]{4}$"
+        },
+        "decision_id": {
+          "type": "string",
+          "pattern": "^DEC-[0-9]{8}-[0-9]{7}$"
+        },
+        "failure_class": {
+          "enum": [
+            "stale_context",
+            "schema_drift",
+            "overprivileged_call",
+            "threshold_violation",
+            "cascade"
+          ]
+        },
+        "playbook_id": {
+          "type": "string",
+          "pattern": "^pb\\.[a-z_]+$"
+        },
+        "playbook_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "forge_report_hash": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "origin_incident_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^INC-[0-9]{8}-[0-9]{4}$"
+          }
+        },
+        "supersedes": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^gr:[a-z_]+/[a-z0-9_.:\\-]+@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "superseded_by": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^gr:[a-z_]+/[a-z0-9_.:\\-]+@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "active",
+              "superseded",
+              "retired"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "lineage": {
+            "properties": {
+              "forge_report_hash": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "superseded"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "superseded_by": {
+            "type": "string",
+            "pattern": "^gr:[a-z_]+/[a-z0-9_.:\\-]+@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+          }
+        }
+      }
+    }
+  ]
+}

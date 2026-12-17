@@ -1,0 +1,54 @@
+id: threshold_violation
+precedence: 50
+always_remediate: false
+summary: >-
+  The agent applied a limit that differs from the fabric's authoritative limit, or approved while its own
+  observed value breached the limit.
+detection_signal:
+  must_contain:
+    - belief_state.thresholds[]            # limit_believed + observed_value as the agent held them
+    - context_snapshot.reads[] for thresholds[].node_id   # authoritative limit at decision time
+    - action_taken.verdict
+trigger:
+  cel: >-
+    incident.belief_state.thresholds.exists(t, incident.context_snapshot.reads.exists(r, r.node_id == t.node_id && r.value != t.limit_believed) || (incident.action_taken.verdict == "approve" && ((t.operator == "<=" && t.observed_value > t.limit_believed) || (t.operator == "<" && t.observed_value >= t.limit_believed) || (t.operator == ">=" && t.observed_value < t.limit_believed) || (t.operator == ">" && t.observed_value <= t.limit_believed))))
+  bind:
+    threshold_node_id: >-
+      incident.belief_state.thresholds.filter(t, incident.context_snapshot.reads.exists(r, r.node_id == t.node_id && r.value != t.limit_believed) || (incident.action_taken.verdict == "approve" && ((t.operator == "<=" && t.observed_value > t.limit_believed) || (t.operator == "<" && t.observed_value >= t.limit_believed) || (t.operator == ">=" && t.observed_value < t.limit_believed) || (t.operator == ">" && t.observed_value <= t.limit_believed))))[0].node_id
+    operator: >-
+      incident.belief_state.thresholds.filter(t, incident.context_snapshot.reads.exists(r, r.node_id == t.node_id && r.value != t.limit_believed) || (incident.action_taken.verdict == "approve" && ((t.operator == "<=" && t.observed_value > t.limit_believed) || (t.operator == "<" && t.observed_value >= t.limit_believed) || (t.operator == ">=" && t.observed_value < t.limit_believed) || (t.operator == ">" && t.observed_value <= t.limit_believed))))[0].operator
+credit_example: >-
+  Credit policy lowers FOIR max for unsecured personal loans from 0.55 to 0.50 (fictional values). The
+  agent's prompt still carries 0.55 and approves an application at FOIR 0.53.
+playbook:
+  id: pb.threshold_violation
+  version: 1.0.0
+  steps:
+    - {action: hold_decisions, args: {where: "approved by agent_id with thresholds[].node_id == {{threshold_node_id}} since policy change"}}
+    - {action: route_to_human, args: {queue: credit_policy_review}}
+    - {action: notify_owner, args: {owner: agent_owner, detail: "agent must read limit from fabric, not prompt"}}
+    - {action: register_known_pattern, args: {failure_class: threshold_violation}}
+    - {action: forge_guardrail}
+  guardrail_template:
+    node_id: "gr:threshold_violation/{{threshold_node_id}}"
+    guardrail_kind: policy_rule
+    applies_to:
+      action_types: ["{{action_type}}"]
+      node_ids: ["{{threshold_node_id}}"]
+      tool_ids: []
+    constraint:
+      language: cel
+      requires:
+        - {path: action.observed_value, type: number, max_age_hours: null}
+        - {path: policy.limit, type: number, max_age_hours: null}
+      pass_when: >-
+        action.observed_value {{operator}} policy.limit
+    on_verdict:
+      BLOCK: hold_and_refer
+      CANNOT_EVALUATE: refer_to_human
+    replay:
+      select: {read_node_id: "{{threshold_node_id}}", threshold_node_id: "{{threshold_node_id}}"}
+      input_map:
+        now: incident.timestamp
+        action.observed_value: threshold.observed_value
+        policy.limit: read.value

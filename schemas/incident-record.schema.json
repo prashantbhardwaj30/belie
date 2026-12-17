@@ -1,0 +1,908 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:belie:schema:incident-record:1.0.0",
+  "title": "Belie incident record (CAPTURE stage)",
+  "description": "One record per flagged agent decision. Written append-only to the Behavior Ledger. failure_class/classification are filled by CLASSIFY, guardrail_id by EMBED; those are the only fields that may change after write, and only from null. provenance is set once at write time and never changes; it records where the incident came from under docs/clean-room-protocol.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "incident_id",
+    "timestamp",
+    "agent_id",
+    "agent_version",
+    "decision_id",
+    "case_ref",
+    "context_snapshot",
+    "belief_state",
+    "action_taken",
+    "outcome",
+    "expected_vs_actual",
+    "severity",
+    "failure_class",
+    "classification",
+    "guardrail_id",
+    "lineage",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "incident_id": {
+      "$ref": "#/$defs/incidentId"
+    },
+    "timestamp": {
+      "$ref": "#/$defs/ts",
+      "description": "Decision time (when the agent acted), not detection time."
+    },
+    "agent_id": {
+      "type": "string",
+      "pattern": "^agent\\.[a-z0-9_.\\-]+$"
+    },
+    "agent_version": {
+      "$ref": "#/$defs/semver"
+    },
+    "decision_id": {
+      "$ref": "#/$defs/decisionId"
+    },
+    "case_ref": {
+      "type": "string",
+      "pattern": "^case_[0-9a-f]{16}$",
+      "description": "Pseudonymous case key. Never a PAN, Aadhaar, account number or name."
+    },
+    "context_snapshot": {
+      "$ref": "#/$defs/contextSnapshot"
+    },
+    "belief_state": {
+      "$ref": "#/$defs/beliefState"
+    },
+    "action_taken": {
+      "$ref": "#/$defs/action"
+    },
+    "outcome": {
+      "$ref": "#/$defs/outcome"
+    },
+    "expected_vs_actual": {
+      "$ref": "#/$defs/expectedVsActual"
+    },
+    "severity": {
+      "enum": [
+        "silent_wrong",
+        "loud_crash",
+        "near_miss"
+      ]
+    },
+    "failure_class": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/failureClass"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "classification": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/classification"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "guardrail_id": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/guardrailRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lineage": {
+      "$ref": "#/$defs/lineage"
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "failure_class": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "failure_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "classification": {
+            "$ref": "#/$defs/classification"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "guardrail_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "guardrail_id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "failure_class": {
+            "$ref": "#/$defs/failureClass"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "ts": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "description": "UTC, second precision, Z suffix only"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "incidentId": {
+      "type": "string",
+      "pattern": "^INC-[0-9]{8}-[0-9]{4}$"
+    },
+    "decisionId": {
+      "type": "string",
+      "pattern": "^DEC-[0-9]{8}-[0-9]{7}$"
+    },
+    "nodeId": {
+      "type": "string",
+      "pattern": "^[a-z]+:[a-z0-9_.\\-]+$"
+    },
+    "guardrailRef": {
+      "type": "string",
+      "pattern": "^gr:[a-z_]+/[a-z0-9_.:\\-]+@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "jsonType": {
+      "enum": [
+        "string",
+        "integer",
+        "number",
+        "boolean",
+        "object",
+        "array",
+        "null"
+      ]
+    },
+    "failureClass": {
+      "enum": [
+        "stale_context",
+        "schema_drift",
+        "overprivileged_call",
+        "threshold_violation",
+        "cascade",
+        "unclassified"
+      ]
+    },
+    "verdict": {
+      "enum": [
+        "approve",
+        "decline",
+        "refer",
+        "none"
+      ]
+    },
+    "contextSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fabric_version",
+        "reads"
+      ],
+      "properties": {
+        "fabric_version": {
+          "type": "string",
+          "pattern": "^fv-[0-9]{6}$"
+        },
+        "reads": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/read"
+          }
+        }
+      }
+    },
+    "read": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_id",
+        "node_type",
+        "node_version",
+        "entity_ref",
+        "value",
+        "value_type",
+        "read_at",
+        "node_status_at_read",
+        "freshness",
+        "source",
+        "produced_by_decision_id"
+      ],
+      "properties": {
+        "node_id": {
+          "$ref": "#/$defs/nodeId"
+        },
+        "node_type": {
+          "enum": [
+            "feature",
+            "risk_rule",
+            "policy_param",
+            "bureau_attribute_mapping",
+            "agent_output"
+          ]
+        },
+        "node_version": {
+          "$ref": "#/$defs/semver",
+          "description": "Version of the node definition (mapping/feature contract)."
+        },
+        "entity_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^case_[0-9a-f]{16}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Case the value belongs to; null for global nodes (policy params, mappings)."
+        },
+        "value": {
+          "description": "Value exactly as read, before any agent-side coercion."
+        },
+        "value_type": {
+          "$ref": "#/$defs/jsonType",
+          "description": "Observed JSON type of value, computed by the ledger writer, not the agent."
+        },
+        "read_at": {
+          "$ref": "#/$defs/ts"
+        },
+        "node_status_at_read": {
+          "enum": [
+            "active",
+            "quarantined",
+            "deprecated"
+          ]
+        },
+        "freshness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "as_of",
+            "sla_hours"
+          ],
+          "properties": {
+            "as_of": {
+              "$ref": "#/$defs/ts"
+            },
+            "sla_hours": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "system",
+            "record_version",
+            "watermark_version",
+            "watermark_at"
+          ],
+          "properties": {
+            "system": {
+              "type": "string",
+              "pattern": "^sys\\.[a-z0-9_.\\-]+$"
+            },
+            "record_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "watermark_version": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Latest record version the source reported at read time; null if no watermark feed."
+            },
+            "watermark_at": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ts"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "produced_by_decision_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/decisionId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Set only for node_type agent_output."
+        }
+      },
+      "if": {
+        "properties": {
+          "node_type": {
+            "const": "agent_output"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "produced_by_decision_id": {
+            "$ref": "#/$defs/decisionId"
+          }
+        }
+      }
+    },
+    "beliefState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "declared_types",
+        "thresholds",
+        "assumptions"
+      ],
+      "properties": {
+        "declared_types": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/nodeId"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/jsonType"
+          },
+          "description": "Type the agent assumed for each node it read."
+        },
+        "thresholds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/threshold"
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/assumption"
+          }
+        }
+      }
+    },
+    "threshold": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "threshold_id",
+        "node_id",
+        "operator",
+        "limit_believed",
+        "observed_value"
+      ],
+      "properties": {
+        "threshold_id": {
+          "type": "string",
+          "pattern": "^thr\\.[a-z0-9_.\\-]+$"
+        },
+        "node_id": {
+          "$ref": "#/$defs/nodeId",
+          "description": "Fabric node holding the authoritative limit."
+        },
+        "operator": {
+          "enum": [
+            "<=",
+            "<",
+            ">=",
+            ">"
+          ]
+        },
+        "limit_believed": {
+          "type": "number",
+          "description": "Limit the agent actually applied."
+        },
+        "observed_value": {
+          "description": "Value the agent compared against the limit, as the agent held it (may be wrongly typed)."
+        }
+      }
+    },
+    "assumption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assumption_id",
+        "kind",
+        "about_node_id",
+        "statement",
+        "checked"
+      ],
+      "properties": {
+        "assumption_id": {
+          "type": "string",
+          "pattern": "^asm-[0-9]+$"
+        },
+        "kind": {
+          "enum": [
+            "freshness",
+            "type",
+            "authority",
+            "upstream_validity",
+            "completeness"
+          ]
+        },
+        "about_node_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/nodeId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280
+        },
+        "checked": {
+          "type": "boolean",
+          "description": "true only if the agent ran a check; false if it was assumed."
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action_type",
+        "verdict",
+        "amount_inr",
+        "tool_calls",
+        "pre_action_checks"
+      ],
+      "properties": {
+        "action_type": {
+          "type": "string",
+          "pattern": "^[a-z_]+\\.[a-z_]+$"
+        },
+        "verdict": {
+          "$ref": "#/$defs/verdict"
+        },
+        "amount_inr": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "tool_calls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/toolCall"
+          }
+        },
+        "pre_action_checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/check"
+          }
+        }
+      }
+    },
+    "toolCall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tool_id",
+        "scopes_used",
+        "scopes_required"
+      ],
+      "properties": {
+        "tool_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+\\.[a-z0-9_.]+$"
+        },
+        "scopes_used": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "scopes_required": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          },
+          "description": "Minimum scopes the fabric's tool policy says this action needs."
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "guardrail_id",
+        "verdict",
+        "reason_codes"
+      ],
+      "properties": {
+        "guardrail_id": {
+          "$ref": "#/$defs/guardrailRef"
+        },
+        "verdict": {
+          "enum": [
+            "PASS",
+            "BLOCK",
+            "CANNOT_EVALUATE"
+          ]
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "error_code",
+        "detected_by",
+        "detected_at"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "executed",
+            "errored",
+            "blocked",
+            "reversed",
+            "pending"
+          ]
+        },
+        "error_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "detected_by": {
+          "enum": [
+            "human_review",
+            "guardrail",
+            "reconciliation_job",
+            "downstream_agent",
+            "customer_dispute",
+            "monitoring"
+          ]
+        },
+        "detected_at": {
+          "$ref": "#/$defs/ts"
+        }
+      }
+    },
+    "expectedVsActual": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expected_verdict",
+        "actual_verdict",
+        "basis",
+        "deltas"
+      ],
+      "properties": {
+        "expected_verdict": {
+          "$ref": "#/$defs/verdict"
+        },
+        "actual_verdict": {
+          "$ref": "#/$defs/verdict"
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280,
+          "description": "How the expected verdict was established (replay, reviewer, policy)."
+        },
+        "deltas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "expected",
+              "actual"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expected": {},
+              "actual": {}
+            }
+          }
+        }
+      }
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classifier_version",
+        "secondary_classes",
+        "confidence",
+        "rule_errors"
+      ],
+      "properties": {
+        "classifier_version": {
+          "$ref": "#/$defs/semver"
+        },
+        "secondary_classes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/failureClass"
+          }
+        },
+        "confidence": {
+          "enum": [
+            "definite",
+            "provisional"
+          ]
+        },
+        "rule_errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "class_id",
+              "error"
+            ],
+            "properties": {
+              "class_id": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "upstream_decision_ids",
+        "parent_incident_id",
+        "trace_id"
+      ],
+      "properties": {
+        "upstream_decision_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/decisionId"
+          },
+          "description": "Decisions whose outputs this decision consumed."
+        },
+        "parent_incident_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/incidentId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Set when this incident is a cascade of another."
+        },
+        "trace_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{32}$",
+          "description": "W3C/OpenTelemetry trace id for the raw tool-call trace."
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Where this record came from. Required on every record. See docs/clean-room-protocol.md. Only three origins are permitted in this repo; there is no origin for non-public organisational data.",
+      "required": [
+        "origin",
+        "protocol_version"
+      ],
+      "properties": {
+        "origin": {
+          "enum": [
+            "synthetic_generated",
+            "synthetic_handwritten",
+            "public_source_anonymized"
+          ]
+        },
+        "protocol_version": {
+          "const": "1",
+          "description": "Version of docs/clean-room-protocol.md that the contributor attested against."
+        },
+        "generator": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Required for synthetic_generated. Re-running script with the same seed and generator_version must reproduce this record byte for byte.",
+          "required": [
+            "script",
+            "generator_version",
+            "seed",
+            "index"
+          ],
+          "properties": {
+            "script": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_./\\-]+$"
+            },
+            "generator_version": {
+              "$ref": "#/$defs/semver"
+            },
+            "seed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "index": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "public_source": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Required for public_source_anonymized. Identifies the public document the incident was adapted from.",
+          "required": [
+            "url",
+            "retrieved_on",
+            "terms_note",
+            "adaptation_note"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "pattern": "^https://"
+            },
+            "retrieved_on": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "terms_note": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Licence or terms under which the source may be reused."
+            },
+            "adaptation_note": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What was changed: identifiers removed, values replaced, timestamps shifted."
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "origin": {
+                "const": "synthetic_generated"
+              }
+            },
+            "required": [
+              "origin"
+            ]
+          },
+          "then": {
+            "required": [
+              "generator"
+            ],
+            "not": {
+              "required": [
+                "public_source"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "origin": {
+                "const": "public_source_anonymized"
+              }
+            },
+            "required": [
+              "origin"
+            ]
+          },
+          "then": {
+            "required": [
+              "public_source"
+            ],
+            "not": {
+              "required": [
+                "generator"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "origin": {
+                "const": "synthetic_handwritten"
+              }
+            },
+            "required": [
+              "origin"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "generator"
+                  ]
+                },
+                {
+                  "required": [
+                    "public_source"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

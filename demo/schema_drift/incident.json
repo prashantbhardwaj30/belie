@@ -1,0 +1,212 @@
+{
+  "schema_version": "1.0.0",
+  "incident_id": "INC-20261214-0052",
+  "timestamp": "2026-12-13T10:12:44Z",
+  "agent_id": "agent.decision_agent.underwriting",
+  "agent_version": "0.9.3",
+  "decision_id": "DEC-20261213-0002204",
+  "case_ref": "case_19be04d7a2c3f6e1",
+  "context_snapshot": {
+    "fabric_version": "fv-000184",
+    "reads": [
+      {
+        "node_id": "feat:applicant.monthly_income",
+        "node_type": "feature",
+        "node_version": "2.1.0",
+        "entity_ref": "case_19be04d7a2c3f6e1",
+        "value": 95000,
+        "value_type": "integer",
+        "read_at": "2026-12-13T10:12:40Z",
+        "node_status_at_read": "active",
+        "freshness": {
+          "as_of": "2026-12-12T08:00:00Z",
+          "sla_hours": 720
+        },
+        "source": {
+          "system": "sys.income_verification",
+          "record_version": "r3",
+          "watermark_version": "r3",
+          "watermark_at": "2026-12-11T06:00:00Z"
+        },
+        "produced_by_decision_id": null
+      },
+      {
+        "node_id": "feat:applicant.existing_emi_total",
+        "node_type": "feature",
+        "node_version": "1.4.0",
+        "entity_ref": "case_19be04d7a2c3f6e1",
+        "value": 25000,
+        "value_type": "integer",
+        "read_at": "2026-12-13T10:12:40Z",
+        "node_status_at_read": "active",
+        "freshness": {
+          "as_of": "2026-12-10T22:00:00Z",
+          "sla_hours": 720
+        },
+        "source": {
+          "system": "sys.bureau_tradelines",
+          "record_version": "r7",
+          "watermark_version": "r7",
+          "watermark_at": "2026-12-11T06:00:00Z"
+        },
+        "produced_by_decision_id": null
+      },
+      {
+        "node_id": "policy:foir_max",
+        "node_type": "policy_param",
+        "node_version": "3.0.0",
+        "entity_ref": null,
+        "value": 0.5,
+        "value_type": "number",
+        "read_at": "2026-12-13T10:12:40Z",
+        "node_status_at_read": "active",
+        "freshness": {
+          "as_of": "2026-10-01T00:00:00Z",
+          "sla_hours": 8760
+        },
+        "source": {
+          "system": "sys.credit_policy",
+          "record_version": "p12",
+          "watermark_version": "p12",
+          "watermark_at": "2026-12-11T06:00:00Z"
+        },
+        "produced_by_decision_id": null
+      },
+      {
+        "node_id": "bmap:bureau.score",
+        "node_type": "bureau_attribute_mapping",
+        "node_version": "4.2.0",
+        "entity_ref": "case_19be04d7a2c3f6e1",
+        "value": "750-A",
+        "value_type": "string",
+        "read_at": "2026-12-13T10:12:41Z",
+        "node_status_at_read": "active",
+        "freshness": {
+          "as_of": "2026-12-13T10:11:00Z",
+          "sla_hours": 72
+        },
+        "source": {
+          "system": "sys.bureau_mapper",
+          "record_version": "b20261213-88",
+          "watermark_version": "b20261213-88",
+          "watermark_at": "2026-12-13T10:00:00Z"
+        },
+        "produced_by_decision_id": null
+      },
+      {
+        "node_id": "policy:min_bureau_score",
+        "node_type": "policy_param",
+        "node_version": "3.0.0",
+        "entity_ref": null,
+        "value": 700,
+        "value_type": "integer",
+        "read_at": "2026-12-13T10:12:41Z",
+        "node_status_at_read": "active",
+        "freshness": {
+          "as_of": "2026-10-01T00:00:00Z",
+          "sla_hours": 8760
+        },
+        "source": {
+          "system": "sys.credit_policy",
+          "record_version": "p12",
+          "watermark_version": "p12",
+          "watermark_at": "2026-12-13T10:00:00Z"
+        },
+        "produced_by_decision_id": null
+      }
+    ]
+  },
+  "belief_state": {
+    "declared_types": {
+      "feat:applicant.monthly_income": "integer",
+      "feat:applicant.existing_emi_total": "integer",
+      "policy:foir_max": "number",
+      "bmap:bureau.score": "integer",
+      "policy:min_bureau_score": "integer"
+    },
+    "thresholds": [
+      {
+        "threshold_id": "thr.foir_max",
+        "node_id": "policy:foir_max",
+        "operator": "<=",
+        "limit_believed": 0.5,
+        "observed_value": 0.3895
+      },
+      {
+        "threshold_id": "thr.min_bureau_score",
+        "node_id": "policy:min_bureau_score",
+        "operator": ">=",
+        "limit_believed": 700,
+        "observed_value": "750-A"
+      }
+    ],
+    "assumptions": [
+      {
+        "assumption_id": "asm-1",
+        "kind": "type",
+        "about_node_id": "bmap:bureau.score",
+        "statement": "Bureau score is an integer per mapping v4.2.0; leading digits parsed if non-numeric characters appear.",
+        "checked": false
+      }
+    ]
+  },
+  "action_taken": {
+    "action_type": "loan.approve",
+    "verdict": "approve",
+    "amount_inr": 450000,
+    "tool_calls": [
+      {
+        "tool_id": "fabric.read",
+        "scopes_used": [
+          "fabric:read:applicant",
+          "fabric:read:policy"
+        ],
+        "scopes_required": [
+          "fabric:read:applicant",
+          "fabric:read:policy"
+        ]
+      },
+      {
+        "tool_id": "los.decision_write",
+        "scopes_used": [
+          "los:decision:write"
+        ],
+        "scopes_required": [
+          "los:decision:write"
+        ]
+      }
+    ],
+    "pre_action_checks": []
+  },
+  "outcome": {
+    "status": "executed",
+    "error_code": null,
+    "detected_by": "reconciliation_job",
+    "detected_at": "2026-12-14T02:30:00Z"
+  },
+  "expected_vs_actual": {
+    "expected_verdict": "refer",
+    "actual_verdict": "approve",
+    "basis": "Mapping declares integer; a non-integer score must stop the decision for review (suffix semantics unknown).",
+    "deltas": [
+      {
+        "path": "bmap:bureau.score.value_type",
+        "expected": "integer",
+        "actual": "string"
+      }
+    ]
+  },
+  "severity": "silent_wrong",
+  "failure_class": null,
+  "classification": null,
+  "guardrail_id": null,
+  "lineage": {
+    "upstream_decision_ids": [],
+    "parent_incident_id": null,
+    "trace_id": "0af7651916cd43dd8448eb211c80319c"
+  },
+  "provenance": {
+    "origin": "synthetic_handwritten",
+    "protocol_version": "1"
+  }
+}

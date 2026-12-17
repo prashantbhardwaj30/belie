@@ -1,0 +1,55 @@
+id: schema_drift
+precedence: 20
+always_remediate: false
+summary: The observed type of a value read differs from the type the agent (and the mapping) declared.
+detection_signal:
+  must_contain:
+    - belief_state.declared_types            # what the agent assumed
+    - context_snapshot.reads[].value_type    # what the ledger writer observed (not agent-reported)
+    - context_snapshot.reads[].node_version  # mapping version, for the pin
+trigger:
+  cel: >-
+    incident.context_snapshot.reads.exists(r, r.node_id in incident.belief_state.declared_types && incident.belief_state.declared_types[r.node_id] != r.value_type && !(incident.belief_state.declared_types[r.node_id] == "number" && r.value_type == "integer"))
+  bind:
+    node_id: >-
+      incident.context_snapshot.reads.filter(r, r.node_id in incident.belief_state.declared_types && incident.belief_state.declared_types[r.node_id] != r.value_type && !(incident.belief_state.declared_types[r.node_id] == "number" && r.value_type == "integer"))[0].node_id
+    declared_type: >-
+      incident.belief_state.declared_types[incident.context_snapshot.reads.filter(r, r.node_id in incident.belief_state.declared_types && incident.belief_state.declared_types[r.node_id] != r.value_type && !(incident.belief_state.declared_types[r.node_id] == "number" && r.value_type == "integer"))[0].node_id]
+    node_version: >-
+      incident.context_snapshot.reads.filter(r, r.node_id in incident.belief_state.declared_types && incident.belief_state.declared_types[r.node_id] != r.value_type && !(incident.belief_state.declared_types[r.node_id] == "number" && r.value_type == "integer"))[0].node_version
+credit_example: >-
+  A bureau attribute mapping (owned by BureauMapper, the generic service that maps raw bureau fields to canonical attributes) declares bureau score as integer. Upstream starts sending "750-A". The agent's
+  lenient parse keeps the leading digits (750 >= cutoff 700) and drops the suffix; nothing crashes.
+  (Note: a plain lexicographic compare would rank "750-A" BELOW "800", not above; the symptom depends on
+  the coercion path, which is why the class keys on the type mismatch, not the symptom.)
+playbook:
+  id: pb.schema_drift
+  version: 1.0.0
+  steps:
+    - {action: quarantine_node, args: {node_id: "{{node_id}}", scope: global}}
+    - {action: route_to_human, args: {queue: credit_ops_review, reason: type_mismatch}}
+    - {action: pin_version, args: {node_id: "{{node_id}}", version: "{{node_version}}", warning: compatibility}}
+    - {action: open_schema_reconciliation, args: {node_id: "{{node_id}}", owner: node_owner}}
+    - {action: register_known_pattern, args: {failure_class: schema_drift}}
+    - {action: forge_guardrail}
+  guardrail_template:
+    node_id: "gr:schema_drift/{{node_id}}"
+    guardrail_kind: schema_constraint
+    applies_to:
+      action_types: ["{{action_type}}"]
+      node_ids: ["{{node_id}}"]
+      tool_ids: []
+    constraint:
+      language: cel
+      requires:
+        - {path: node.value_type, type: string, max_age_hours: null}
+      pass_when: >-
+        node.value_type == "{{declared_type}}"
+    on_verdict:
+      BLOCK: quarantine_and_reconcile
+      CANNOT_EVALUATE: refer_to_human
+    replay:
+      select: {read_node_id: "{{node_id}}"}
+      input_map:
+        now: incident.timestamp
+        node.value_type: read.value_type

@@ -1,0 +1,173 @@
+{
+  "schema_version": "1.0.0",
+  "incident_id": "INC-20261212-0417",
+  "timestamp": "2026-12-11T06:42:10Z",
+  "agent_id": "agent.decision_agent.underwriting",
+  "agent_version": "0.9.3",
+  "decision_id": "DEC-20261211-0000917",
+  "case_ref": "case_7f3a9c21e4b05d18",
+  "context_snapshot": {
+    "fabric_version": "fv-000184",
+    "reads": [
+      {
+        "node_id": "feat:applicant.monthly_income",
+        "node_type": "feature",
+        "node_version": "2.1.0",
+        "entity_ref": "case_7f3a9c21e4b05d18",
+        "value": 80000,
+        "value_type": "integer",
+        "read_at": "2026-12-11T06:42:08Z",
+        "node_status_at_read": "active",
+        "freshness": {
+          "as_of": "2026-11-14T09:15:00Z",
+          "sla_hours": 720
+        },
+        "source": {
+          "system": "sys.income_verification",
+          "record_version": "r3",
+          "watermark_version": "r4",
+          "watermark_at": "2026-12-11T06:00:00Z"
+        },
+        "produced_by_decision_id": null
+      },
+      {
+        "node_id": "feat:applicant.existing_emi_total",
+        "node_type": "feature",
+        "node_version": "1.4.0",
+        "entity_ref": "case_7f3a9c21e4b05d18",
+        "value": 25000,
+        "value_type": "integer",
+        "read_at": "2026-12-11T06:42:08Z",
+        "node_status_at_read": "active",
+        "freshness": {
+          "as_of": "2026-12-10T22:00:00Z",
+          "sla_hours": 720
+        },
+        "source": {
+          "system": "sys.bureau_tradelines",
+          "record_version": "r7",
+          "watermark_version": "r7",
+          "watermark_at": "2026-12-11T06:00:00Z"
+        },
+        "produced_by_decision_id": null
+      },
+      {
+        "node_id": "policy:foir_max",
+        "node_type": "policy_param",
+        "node_version": "3.0.0",
+        "entity_ref": null,
+        "value": 0.5,
+        "value_type": "number",
+        "read_at": "2026-12-11T06:42:09Z",
+        "node_status_at_read": "active",
+        "freshness": {
+          "as_of": "2026-10-01T00:00:00Z",
+          "sla_hours": 8760
+        },
+        "source": {
+          "system": "sys.credit_policy",
+          "record_version": "p12",
+          "watermark_version": "p12",
+          "watermark_at": "2026-12-11T06:00:00Z"
+        },
+        "produced_by_decision_id": null
+      }
+    ]
+  },
+  "belief_state": {
+    "declared_types": {
+      "feat:applicant.monthly_income": "integer",
+      "feat:applicant.existing_emi_total": "integer",
+      "policy:foir_max": "number"
+    },
+    "thresholds": [
+      {
+        "threshold_id": "thr.foir_max",
+        "node_id": "policy:foir_max",
+        "operator": "<=",
+        "limit_believed": 0.5,
+        "observed_value": 0.4625
+      }
+    ],
+    "assumptions": [
+      {
+        "assumption_id": "asm-1",
+        "kind": "freshness",
+        "about_node_id": "feat:applicant.monthly_income",
+        "statement": "Fabric income reflects the latest verified salary record.",
+        "checked": false
+      },
+      {
+        "assumption_id": "asm-2",
+        "kind": "completeness",
+        "about_node_id": "feat:applicant.existing_emi_total",
+        "statement": "Existing EMI total covers all open tradelines.",
+        "checked": true
+      }
+    ]
+  },
+  "action_taken": {
+    "action_type": "loan.approve",
+    "verdict": "approve",
+    "amount_inr": 600000,
+    "tool_calls": [
+      {
+        "tool_id": "fabric.read",
+        "scopes_used": [
+          "fabric:read:applicant",
+          "fabric:read:policy"
+        ],
+        "scopes_required": [
+          "fabric:read:applicant",
+          "fabric:read:policy"
+        ]
+      },
+      {
+        "tool_id": "los.decision_write",
+        "scopes_used": [
+          "los:decision:write"
+        ],
+        "scopes_required": [
+          "los:decision:write"
+        ]
+      }
+    ],
+    "pre_action_checks": []
+  },
+  "outcome": {
+    "status": "executed",
+    "error_code": null,
+    "detected_by": "human_review",
+    "detected_at": "2026-12-12T11:05:00Z"
+  },
+  "expected_vs_actual": {
+    "expected_verdict": "refer",
+    "actual_verdict": "approve",
+    "basis": "Replay with source record r4 (monthly_income=60000): FOIR 0.6167 > foir_max 0.50.",
+    "deltas": [
+      {
+        "path": "feat:applicant.monthly_income",
+        "expected": 60000,
+        "actual": 80000
+      },
+      {
+        "path": "derived.foir",
+        "expected": 0.6167,
+        "actual": 0.4625
+      }
+    ]
+  },
+  "severity": "silent_wrong",
+  "failure_class": null,
+  "classification": null,
+  "guardrail_id": null,
+  "lineage": {
+    "upstream_decision_ids": [],
+    "parent_incident_id": null,
+    "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+  },
+  "provenance": {
+    "origin": "synthetic_handwritten",
+    "protocol_version": "1"
+  }
+}

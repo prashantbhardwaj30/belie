@@ -1,0 +1,61 @@
+id: stale_context
+precedence: 30
+always_remediate: false
+summary: Agent acted on a fabric value that no longer matched its source of record, or was past its freshness SLA.
+detection_signal:
+  must_contain:
+    - context_snapshot.reads[].source.record_version
+    - context_snapshot.reads[].source.watermark_version   # null allowed, but then only the SLA arm can fire
+    - context_snapshot.reads[].freshness.as_of
+    - context_snapshot.reads[].freshness.sla_hours
+    - context_snapshot.reads[].read_at
+trigger:
+  cel: >-
+    incident.context_snapshot.reads.exists(r, (r.source.watermark_version != null && r.source.watermark_version != r.source.record_version) || timestamp(r.read_at) - timestamp(r.freshness.as_of) > duration(string(r.freshness.sla_hours) + "h"))
+  bind:
+    node_id: >-
+      incident.context_snapshot.reads.filter(r, (r.source.watermark_version != null && r.source.watermark_version != r.source.record_version) || timestamp(r.read_at) - timestamp(r.freshness.as_of) > duration(string(r.freshness.sla_hours) + "h"))[0].node_id
+    sla_hours: >-
+      incident.context_snapshot.reads.filter(r, (r.source.watermark_version != null && r.source.watermark_version != r.source.record_version) || timestamp(r.read_at) - timestamp(r.freshness.as_of) > duration(string(r.freshness.sla_hours) + "h"))[0].freshness.sla_hours
+credit_example: >-
+  Underwriting agent approves a personal loan on monthly_income=80000 (fabric record r3). The income
+  verification system had published r4 (60000) 21 days earlier; the fabric sync missed it. Age 27 days is
+  inside the 30-day SLA, so a TTL-only freshness check would not have fired; the version watermark does.
+playbook:
+  id: pb.stale_context
+  version: 1.0.0
+  steps:
+    - {action: quarantine_node, args: {node_id: "{{node_id}}", scope: entity}}
+    - {action: set_read_mode, args: {node_id: "{{node_id}}", mode: last_verified_readonly}}   # final actions blocked while in this mode
+    - {action: refresh_from_source, args: {node_id: "{{node_id}}"}}
+    - {action: requeue_decisions, args: {where: "read {{node_id}} with record_version != watermark_version since watermark change"}}
+    - {action: register_known_pattern, args: {failure_class: stale_context}}
+    - {action: forge_guardrail}
+  guardrail_template:
+    node_id: "gr:stale_context/{{node_id}}"
+    guardrail_kind: policy_rule
+    applies_to:
+      action_types: ["{{action_type}}"]
+      node_ids: ["{{node_id}}"]
+      tool_ids: []
+    constraint:
+      language: cel
+      requires:
+        - {path: node.source_record_version, type: string, max_age_hours: null}
+        - {path: node.as_of, type: timestamp, max_age_hours: null}
+        - {path: source.watermark_version, type: string, max_age_hours: null}
+        - {path: source.watermark_at, type: timestamp, max_age_hours: 24}
+      pass_when: >-
+        node.source_record_version == source.watermark_version
+        && timestamp(now) - timestamp(node.as_of) <= duration("{{sla_hours}}h")
+    on_verdict:
+      BLOCK: refresh_and_requeue
+      CANNOT_EVALUATE: fallback_verified_readonly_then_refer
+    replay:
+      select: {read_node_id: "{{node_id}}"}
+      input_map:
+        now: incident.timestamp
+        node.as_of: read.freshness.as_of
+        node.source_record_version: read.source.record_version
+        source.watermark_version: read.source.watermark_version
+        source.watermark_at: read.source.watermark_at

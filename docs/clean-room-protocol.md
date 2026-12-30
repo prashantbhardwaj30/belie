@@ -111,7 +111,7 @@ Clean-room attestation (docs/clean-room-protocol.md, protocol version 1)
 Applies to anyone, at any time, including after release. Do these in order.
 
 1. **Stop** adding to the affected area. Do not discuss the content in public issues, PRs or chat.
-2. **Report privately** to the repository maintainers (use the security contact once one exists: *TODO: set a private reporting address; none is defined in this repo*). Say which file, which commit, and who you believe the information belongs to. Do not paste the leaked content in the report.
+2. **Report privately** to the repository maintainers (see [SECURITY.md](../SECURITY.md)). Say which file, which commit, and who you believe the information belongs to. Do not paste the leaked content in the report.
 3. **Contributor's own employer or client data:** the contributor tells their employer's designated contact and, where applicable, their own counsel, promptly. Do not wait for the repository process.
 4. **Remove from the default branch** the same day: revert or delete the content, then **rewrite history** to remove it from all commits, tags and release assets (for example with `git filter-repo`; confirm the exact procedure with the maintainers). A plain revert leaves the content in history and is not sufficient.
 5. **Invalidate copies:** delete forks and releases you control; ask hosting support to purge cached views and dangling commits if the leak was public; delete published packages and the zip assets containing it; rotate any credentials involved.

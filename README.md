@@ -1,5 +1,9 @@
 # Belie tracer
 
+![status: research prototype — not production](https://img.shields.io/static/v1?label=status&message=research%20prototype%20%E2%80%94%20not%20production&color=orange) [![CI](https://github.com/prashantbhardwaj30/belie/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/prashantbhardwaj30/belie/actions/workflows/ci.yml)
+
+**Status: research prototype — not production.**
+
 Author: Prashant Bhardwaj.
 
 Research prototype of an open-source tracer for AI agents in credit-decision workflows. It records what an agent **believed** when it acted, diffs that against what a versioned context fabric **showed** at that moment, and classifies the difference with deterministic rules. No LLM is used in classify, forge or evaluate. All data in this repo is fictional.

@@ -30,7 +30,7 @@ TEXT_SUFFIXES = {".md", ".py", ".json", ".yaml", ".yml", ".toml", ".txt", ".cfg"
 PII = {
     "PAN-shaped": re.compile(r"\b[A-Z]{5}[0-9]{4}[A-Z]\b"),
     "Aadhaar-shaped": re.compile(r"(?<![\w-])[2-9][0-9]{3}[ -]?[0-9]{4}[ -]?[0-9]{4}(?![\w-])"),
-    "e-mail": re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"),
+    "e-mail": re.compile(r"[\w.+-]+@(?:[\w-]+\.)+[^\W\d_]{2,}(?![\w-])"),
     "+91 phone": re.compile(r"\+91[ -]?[0-9]{5}[ -]?[0-9]{5}"),
 }
 

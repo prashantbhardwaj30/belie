@@ -56,3 +56,26 @@ def test_denylist_and_pii(tmp_path):
 def test_denylist_required_by_default(tmp_path, capsys):
     assert cc.main([str(tmp_path), "--denylist", str(tmp_path / "missing")]) == 2
     assert cc.main([str(tmp_path), "--no-denylist"]) == 0
+
+
+@pytest.mark.parametrize("value", [
+    "bureau.score@1.0.0",
+    "applicant.monthly_income@1.0.0",
+    "agent.decision_agent.underwriting@0.9.3",
+])
+def test_versioned_identifiers_are_not_emails(tmp_path, value):
+    _write(tmp_path / "generated.json", {"node": value})
+    assert cc.check([tmp_path], None) == []
+
+
+@pytest.mark.parametrize("email", [
+    "reviewer@example.org",
+    "first.last+tag@mail.example.co.in",
+    "reviewer@example.org.",
+])
+def test_email_beside_versioned_identifier_is_still_flagged(tmp_path, email):
+    _write(tmp_path / "mixed.json", {"node": "bureau.score@1.0.0", "contact": email})
+    findings = cc.check([tmp_path], None)
+    assert len(findings) == 1
+    assert "e-mail" in findings[0]
+    assert email.rstrip(".") in findings[0]

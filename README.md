@@ -26,6 +26,8 @@ Each stage is a known idea: incident capture, classification, guardrail synthesi
 
 ## Quickstart
 
+    git clone https://github.com/prashantbhardwaj30/belie.git
+    cd belie
     python -m venv .venv
     source .venv/bin/activate          # Windows cmd: .venv\Scripts\activate
     pip install -e ".[dev]"            # Python 3.11+; jsonschema, pyyaml, cel-python (>=0.5,<0.6)
@@ -33,6 +35,30 @@ Each stage is a known idea: incident capture, classification, guardrail synthesi
     python demo/replay.py              # stale-income incident, CAPTURE to BEFORE/AFTER, offline
     python -m belie.synth --seed 20261215 --incidents 24 --known-good 120 --out synthetic_data/seed-20261215
     python scripts/run_pilot_replay.py --data synthetic_data/seed-20261215 --out pilot_results
+
+The last command, `scripts/run_pilot_replay.py`, exits with code 1 and prints `Overall: **INCOMPLETE**` on this synthetic data by design. Metric M2 needs real labelled data with independent reviewer timestamps. See [docs/pilot-runbook.md](docs/pilot-runbook.md).
+
+## Example output
+
+Trimmed output from `python demo/replay.py` on the fictional stale-income incident:
+
+```text
+=== 1 CAPTURE ===
+  actual=approve expected=refer severity=silent_wrong detected_by=human_review
+=== 2 CLASSIFY ===
+  failure_class=stale_context confidence=definite secondary=[]
+=== 4 FORGE (three-proof gate) ===
+  A fires on defect:        PASS  verdict=BLOCK ['CONSTRAINT_FALSE']
+  B silent on known-good:   PASS  40 cases (4 boundary) counts={'PASS': 40, 'BLOCK': 0, 'CANNOT_EVALUATE': 0}
+  C declares can't-evaluate: PASS  28/28 probes -> CANNOT_EVALUATE with expected reason
+  decision=PROMOTE report_hash=a0d4b69550ad06a5...
+=== 6 BEFORE / AFTER ===
+  BEFORE (no guardrail): verdict=approve income_used=80000 FOIR=0.4625 (max 0.5)
+  AFTER, same stale state: guardrail BLOCK ['CONSTRAINT_FALSE'] -> route=refresh_and_requeue
+  AFTER refresh + requeue: guardrail PASS -> verdict=refer income_used=60000 FOIR=0.6167
+  AFTER, watermark feed down: guardrail CANNOT_EVALUATE ['NULL_INPUT'] -> route=fallback_verified_readonly_then_refer (never a silent PASS)
+RESULT: OK
+```
 
 ## What it is not
 
